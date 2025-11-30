@@ -145,20 +145,23 @@
  </div>
 </template>
 
-<script setup>
-import {computed, onMounted, ref} from "vue";
-import store from "../../store";
-import Spinner from "../../components/core/Spinner.vue";
-import {CUSTOMERS_PER_PAGE} from "../../constants";
-import TableHeaderCell from "../../components/core/TableHeaderCell.vue";
-import Swal from "sweetalert2";
+  <script setup>
+  import { onMounted, ref } from "vue";
+  import { storeToRefs } from "pinia";
+  import { useCustomersStore } from "../../stores/useCustomersStore";
+  import Spinner from "../../components/core/Spinner.vue";
+  import {CUSTOMERS_PER_PAGE} from "../../constants";
+  import TableHeaderCell from "../../components/core/TableHeaderCell.vue";
+  import Swal from "sweetalert2";
 
 
-const perPage = ref(CUSTOMERS_PER_PAGE);
-const search = ref('');
-const customers = computed(() => store.state.customers);
-const sortField = ref('updated_at');
-const sortDirection = ref('desc')
+  const customersStore = useCustomersStore();
+  const { customers } = storeToRefs(customersStore);
+
+  const perPage = ref(CUSTOMERS_PER_PAGE);
+  const search = ref('');
+  const sortField = ref('updated_at');
+  const sortDirection = ref('desc')
 
 function formatDate(dateString) {
   const options = { year: 'numeric', month: 'short', day: 'numeric' };
@@ -178,15 +181,15 @@ function getForPage(ev, link) {
   getCustomers(link.url)
 }
 
-function getCustomers(url = null) {
-  store.dispatch("getCustomers", {
-    url,
-    search: search.value,
-    per_page: perPage.value,
-    sort_field: sortField.value,
-    sort_direction: sortDirection.value
-  });
-}
+  function getCustomers(url = null) {
+    customersStore.getCustomers({
+      url,
+      search: search.value,
+      per_page: perPage.value,
+      sort_field: sortField.value,
+      sort_direction: sortDirection.value
+    });
+  }
 
 function sortCustomers(field) {
   if (field === sortField.value) {
@@ -205,7 +208,7 @@ function sortCustomers(field) {
 
 
 
-function deleteCustomer(customer) {
+  function deleteCustomer(customer) {
   Swal.fire({
     title: 'Delete customer?',
     text: `Are you sure you want to delete ${customer.name} ${customer.last_name}? This action cannot be undone.`,
@@ -218,7 +221,7 @@ function deleteCustomer(customer) {
     reverseButtons: true
   }).then((result) => {
     if (result.isConfirmed) {
-        store.dispatch('deleteCustomer', customer)
+        customersStore.deleteCustomer(customer)
         .then(() => {
           Swal.fire(
             'Deleted!',

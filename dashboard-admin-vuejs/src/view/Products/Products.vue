@@ -9,16 +9,12 @@
     </div>
     <ProductsTable/>
   </template>
-  
+
   <script setup>
-  import {computed} from "vue";
-  import store from "../../store";
   import ProductsTable from "./ProductsTable.vue";
-  
-  const products = computed(() => store.state.products);
-  
+
   </script>
-  
+
   <style scoped>
-  
+
   </style>

@@ -21,19 +21,21 @@
 </template>
 
 <script setup>
-import {ref, computed, onMounted, onUnmounted} from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useAuthStore } from '../stores/useAuthStore'
 import Sidebar from "./Sidebar.vue";
 import Navbar from "./Navbar.vue";
-import store from '../store';
 import Spinner from "./core/Spinner.vue";
 import Toast from "./core/Toast.vue";
 
+
+const authStore = useAuthStore()
 
 const {title} = defineProps({
   title: String
 })
 const sidebarOpened = ref(true);
-const currentUser = computed(() => store.state.user.data);
+const currentUser = computed(() => authStore.user.data);
 
 function toggleSidebar() {
   sidebarOpened.value = !sidebarOpened.value
@@ -44,7 +46,7 @@ function updateSidebarState() {
 }
 
 onMounted(() => {
-  store.dispatch('getCurrentUser')
+  authStore.getCurrentUser()
   updateSidebarState();
   window.addEventListener('resize', updateSidebarState)
 })

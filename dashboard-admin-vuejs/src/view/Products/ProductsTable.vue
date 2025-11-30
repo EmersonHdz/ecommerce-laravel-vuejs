@@ -155,19 +155,24 @@
   </template>
   
   <script setup>
-  import {computed, onMounted, ref} from "vue";
-  import store from "../../store";
-  import Spinner from "../../components/core/Spinner.vue";
-  import {PRODUCTS_PER_PAGE} from "../../constants";
-  import TableHeaderCell from "../../components/core/TableHeaderCell.vue"
-  import Swal from 'sweetalert2'
- 
-  
-  const perPage = ref(PRODUCTS_PER_PAGE);
-  const search = ref('');
-  const products = computed(() => store.state.products);
-  const sortField = ref('updated_at');
-  const sortDirection = ref('desc')
+    import { onMounted, ref } from "vue";
+    import { storeToRefs } from "pinia";
+    import { useProductsStore } from "../../stores/useProductsStore";
+    import { useToastStore } from "../../stores/useToastStore";
+    import Spinner from "../../components/core/Spinner.vue";
+    import {PRODUCTS_PER_PAGE} from "../../constants";
+    import TableHeaderCell from "../../components/core/TableHeaderCell.vue"
+    import Swal from 'sweetalert2'
+
+
+    const productsStore = useProductsStore();
+    const toastStore = useToastStore();
+    const { products } = storeToRefs(productsStore);
+
+    const perPage = ref(PRODUCTS_PER_PAGE);
+    const search = ref('');
+    const sortField = ref('updated_at');
+    const sortDirection = ref('desc')
   
   const product = ref({})
   
@@ -184,15 +189,15 @@
     getProducts(link.url)
   }
   
-  function getProducts(url = null) {
-    store.dispatch("getProducts", {
-      url,
-      search: search.value,
-      per_page: perPage.value,
-      sort_field: sortField.value,
-      sort_direction: sortDirection.value
-    });
-  }
+    function getProducts(url = null) {
+      productsStore.getProducts({
+        url,
+        search: search.value,
+        per_page: perPage.value,
+        sort_field: sortField.value,
+        sort_direction: sortDirection.value
+      });
+    }
   
   function sortProducts(field) {
     if (field === sortField.value) {
@@ -220,10 +225,10 @@
       confirmButtonText: 'Yes, delete it!'
     }).then((result) => {
       if (result.isConfirmed) {
-        store.dispatch('deleteProduct', product.id)
+        productsStore.deleteProduct(product.id)
           .then(() => {
-            store.commit('showToast', 'Product was successfully deleted');
-            store.dispatch('getProducts')
+            toastStore.showToast('Product was successfully deleted');
+            productsStore.getProducts()
           })
       }
     })

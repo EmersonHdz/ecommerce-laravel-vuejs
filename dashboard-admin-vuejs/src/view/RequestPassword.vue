@@ -1,25 +1,24 @@
 <script setup>
-import { computed, ref,  } from "vue";
+import { computed, ref } from "vue";
+import { useAuthStore } from "../stores/useAuthStore";
 import GuestLayout from "../components/GuestLayout.vue";
 import ErrorAlert from '../components/core/ErrorAlert.vue';
-import store from "../store";
-import axios from "../lib/axios";
 import SuccessAlert from "../components/core/SuccessAlert.vue";
 
-
+const authStore = useAuthStore();
 const email = ref("");
 
-const loading = computed(() => store.state.resetPassword.loading);
-const successMessage = computed(() => store.state.resetPassword.successMessage);
-const errorMessage = computed(() => store.state.resetPassword.errorMessage);
+const loading = computed(() => authStore.resetPassword.loading);
+const successMessage = computed(() => authStore.resetPassword.successMessage);
+const errorMessage = computed(() => authStore.resetPassword.errorMessage);
 
 const submitRequest = async () => {
   if (!email.value) return;
-  await store.dispatch("requestPasswordReset", email.value);
-  
+  await authStore.requestPasswordReset(email.value);
 };
 
-
+const clearError = () => authStore.clearError();
+const clearSuccess = () => authStore.clearSuccess();
 </script>
 
 <template>
@@ -32,13 +31,13 @@ const submitRequest = async () => {
       <div class="bg-white shadow-md rounded-lg">
         <form class="mt-5 space-y-6" @submit.prevent="submitRequest">
         <!-- Componente de alerta -->
-          <ErrorAlert v-if="errorMessage" :errorMsg="errorMessage" @dismiss="store.dispatch('clearError')" />
-          
+          <ErrorAlert v-if="errorMessage" :errorMsg="errorMessage" @dismiss="clearError" />
+
           <!-- Componente de alerta de éxito -->
 
-        <SuccessAlert v-if="successMessage" :successMsg="successMessage" @dismiss="store.dispatch('clearSuccess')" />
-   
-          
+        <SuccessAlert v-if="successMessage" :successMsg="successMessage" @dismiss="clearSuccess" />
+
+
           <div>
             <label for="email" class="sr-only">Email address</label>
             <input
@@ -71,6 +70,3 @@ const submitRequest = async () => {
     </GuestLayout>
   </div>
 </template>
-
-
-

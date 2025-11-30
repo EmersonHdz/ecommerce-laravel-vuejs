@@ -233,13 +233,18 @@
 
 <script setup>
 import {computed, onMounted, ref} from "vue";
-import store from "../../store";
 import {useRoute, useRouter} from "vue-router";
+import { useCustomersStore } from "../../stores/useCustomersStore";
+import { useCountriesStore } from "../../stores/useCountriesStore";
+import { useToastStore } from "../../stores/useToastStore";
 import CustomInput from "../../components/core/CustomInput.vue";
 import Spinner from "../../components/core/Spinner.vue";
 
 const router = useRouter();
 const route = useRoute()
+const customersStore = useCustomersStore();
+const countriesStore = useCountriesStore();
+const toastStore = useToastStore();
 const loading = ref(false)
 const title = ref('');
 
@@ -267,14 +272,14 @@ const customer = ref({
   shippingAddress: {}
 })
 
-const countries = computed(() => store.state.countries.map(c => ({key: c.code, text: c.name})))
-const billingCountry = computed(() => store.state.countries.find(c => c.code === customer.value.billingAddress.country_code))
+const countries = computed(() => countriesStore.countries.map(c => ({key: c.code, text: c.name})))
+const billingCountry = computed(() => countriesStore.countries.find(c => c.code === customer.value.billingAddress.country_code))
 const billingStateOptions = computed(() => {
   if (!billingCountry.value || !billingCountry.value.states) return [];
 
   return Object.entries(billingCountry.value.states).map(c => ({key: c[0], text: c[1]}))
 })
-const shippingCountry = computed(() => store.state.countries.find(c => c.code === customer.value.shippingAddress.country_code))
+const shippingCountry = computed(() => countriesStore.countries.find(c => c.code === customer.value.shippingAddress.country_code))
 const shippingStateOptions = computed(() => {
   if (!shippingCountry.value || !shippingCountry.value.states) return [];
 
@@ -283,13 +288,13 @@ const shippingStateOptions = computed(() => {
 
 onMounted(() => {
   // call to store get countries
-  if (!store.state.countries.length) {
-    store.dispatch('getCountries');
+  if (!countriesStore.countries.length) {
+    countriesStore.getCountries();
   }
 
   if (route.params.id) {
     loading.value = true;
-    store.dispatch('getCustomer', route.params.id).then(({ data }) => {
+    customersStore.getCustomer(route.params.id).then(({ data }) => {
       loading.value = false;
       title.value = `Update customer: "${data.first_name} ${data.last_name}"`;
       customer.value = data;
@@ -303,12 +308,12 @@ function onSubmit(close = false) {
   errors.value = {};
   if (customer.value.id) {
     customer.value.status = !!customer.value.status
-    store.dispatch('updateCustomer', customer.value)
+    customersStore.updateCustomer(customer.value)
       .then(response => {
         loading.value = false;
         if (response.status === 200) {
-          store.commit('showToast', 'Customer has been successfully updated');
-          store.dispatch('getCustomers')
+          toastStore.showToast('Customer has been successfully updated');
+          customersStore.getCustomers()
           router.push({name: 'app.customers'})
         }
       })
@@ -316,13 +321,13 @@ function onSubmit(close = false) {
         errors.value = err.response.data.errors
       })
   } else {
-    store.dispatch('createCustomer', customer.value)
+    customersStore.createCustomer(customer.value)
       .then(response => {
         loading.value = false;
         if (response.status === 201) {
           // TODO show notification
-           store.commit('showToast', 'Customer has been successfully created');
-          store.dispatch('getCustomers')
+           toastStore.showToast('Customer has been successfully created');
+          customersStore.getCustomers()
           router.push({name: 'app.customers'})
         }
       })
@@ -331,7 +336,7 @@ function onSubmit(close = false) {
         if (err.response?.data?.errors) {
           errors.value = err.response.data.errors
         } else {
-          store.commit('showToast', 'An error occurred while creating the customer', 'error');
+          toastStore.showToast('An error occurred while creating the customer');
         }
       })
   }

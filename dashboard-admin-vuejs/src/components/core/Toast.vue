@@ -35,16 +35,19 @@
 
 <script setup>
 
-import store from "../../store/index.js";
-import {computed, ref, watch} from "vue";
+import { ref, watch } from "vue";
+import { storeToRefs } from "pinia";
+import { useToastStore } from "../../stores/useToastStore";
 
 let interval = null;
 let timeout = null;
 
 const percent = ref(0)
 
-const toast = computed(() => store.state.toast)
-watch(store.state.toast, (newToast) => {
+const toastStore = useToastStore()
+const { toast } = storeToRefs(toastStore)
+
+watch(toast, (newToast) => {
   if (newToast.show) {
 
     if (interval) {
@@ -71,10 +74,10 @@ watch(store.state.toast, (newToast) => {
       }
     }, 30);
   }
-})
+}, { deep: true })
 
 function close() {
-  store.commit('hideToast')
+  toastStore.hideToast()
 }
 
 </script>

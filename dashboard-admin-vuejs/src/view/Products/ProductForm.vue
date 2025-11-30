@@ -49,7 +49,8 @@
 <script setup>
 import { onMounted, ref, } from 'vue'
 import CustomInput from "../../components/core/CustomInput.vue";
-import store from "../../store/index.js";
+import { useProductsStore } from "../../stores/useProductsStore";
+import { useToastStore } from "../../stores/useToastStore";
 import Spinner from "../../components/core/Spinner.vue";
 import { useRoute, useRouter } from "vue-router";
 // import the component
@@ -57,10 +58,12 @@ import Treeselect from 'vue3-treeselect'
 // import the styles
 import 'vue3-treeselect/dist/vue3-treeselect.css'
 import ImagePreview from "../../components/ImagePreview.vue";
-import axiosClient from "../../lib/axios";
 
 const route = useRoute()
 const router = useRouter()
+
+const productsStore = useProductsStore();
+const toastStore = useToastStore();
 
 const product = ref({
   id: null,
@@ -82,7 +85,7 @@ const loading = ref(false)
 onMounted(() => {
   if (route.params.id) {
     loading.value = true
-    store.dispatch('getProduct', route.params.id)
+    productsStore.getProduct(route.params.id)
       .then((response) => {
         loading.value = false;
         product.value = response.data
@@ -95,13 +98,13 @@ function onSubmit($event, close = false) {
   errors.value = {};
   product.value.quantity = product.value.quantity || null
   if (product.value.id) {
-    store.dispatch('updateProduct', product.value)
+    productsStore.updateProduct(product.value)
       .then(response => {
         loading.value = false;
         if (response.status === 200) {
           product.value = response.data
-          store.commit('showToast', 'Product was successfully updated');
-          store.dispatch('getProducts')
+          toastStore.showToast('Product was successfully updated');
+          productsStore.getProducts()
           if (close) {
             router.push({name: 'app.products'})
           }
@@ -112,13 +115,13 @@ function onSubmit($event, close = false) {
         errors.value = err.response.data.errors
       })
   } else {
-    store.dispatch('createProduct', product.value)
+    productsStore.createProduct(product.value)
       .then(response => {
         loading.value = false;
         if (response.status === 201) {
           product.value = response.data
-          store.commit('showToast', 'Product was successfully created');
-          store.dispatch('getProducts')
+          toastStore.showToast('Product was successfully created');
+          productsStore.getProducts()
           if (close) {
             router.push({name: 'app.products'})
           } else {

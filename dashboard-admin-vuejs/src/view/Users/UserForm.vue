@@ -1,13 +1,15 @@
 <script setup>
-import store from "../../store/index.js";
 import { onMounted, ref } from 'vue'
-import Spinner from "../../components/core/Spinner.vue";
 import { useRoute, useRouter } from "vue-router";
-import axiosClient from "../../lib/axios";
+import { useUsersStore } from "../../stores/useUsersStore";
+import { useToastStore } from "../../stores/useToastStore";
+import Spinner from "../../components/core/Spinner.vue";
 import CustomInput from "../../components/core/CustomInput.vue";
 
 const route = useRoute()
 const router = useRouter()
+const usersStore = useUsersStore();
+const toastStore = useToastStore();
 
 const user = ref({
   id: null,
@@ -27,7 +29,7 @@ const avatarPreview = ref(null)
 onMounted(() => {
   if (route.params.id) {
     loading.value = true
-    store.dispatch('getUser', route.params.id)
+    usersStore.getUser(route.params.id)
       .then((response) => {
         loading.value = false;
         user.value = response.data
@@ -53,14 +55,14 @@ async function onSubmit(close = false) {
   try {
     let response;
     if(user.value.id) {
-      response = await store.dispatch('updateUser', user.value)
-      store.commit('showToast', 'User was successfully updated');
+      response = await usersStore.updateUser(user.value)
+      toastStore.showToast('User was successfully updated');
     } else {
-      response = await store.dispatch('createUser', user.value)
-      store.commit('showToast', 'User was successfully created');
+      response = await usersStore.createUser(user.value)
+      toastStore.showToast('User was successfully created');
     }
-    
-    store.dispatch('getUsers')
+
+    usersStore.getUsers()
     if(close) {
       router.push({name: 'app.users'})
     } else if (response.status === 201) {
@@ -70,10 +72,7 @@ async function onSubmit(close = false) {
     if (err.response?.data?.errors) {
       errors.value = err.response.data.errors
     } else {
-      store.commit('showToast', { 
-        message: 'An error occurred: ' + (err.message || 'Unknown error'), 
-        type: 'error' 
-      });
+      toastStore.showToast('An error occurred: ' + (err.message || 'Unknown error'));
     }
   } finally {
     loading.value = false;
