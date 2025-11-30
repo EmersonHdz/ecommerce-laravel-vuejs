@@ -66,19 +66,20 @@
 
 <script>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+  import { useRouter } from 'vue-router'
+  import { useAuthStore } from '../stores/useAuthStore'
 import { LockClosedIcon } from '@heroicons/vue/solid'
 import GuestLayout from '../components/GuestLayout.vue'
-import store from '../store'
-import ErrorAlert from '../components/core/ErrorAlert.vue'
+  import ErrorAlert from '../components/core/ErrorAlert.vue'
 
 export default {
   components: {
     GuestLayout,
     ErrorAlert
   },
-  setup() {
-    const router = useRouter()
+    setup() {
+      const router = useRouter()
+      const authStore = useAuthStore()
 
     // Error message and loading indicator
     const errorMsg = ref('')
@@ -92,12 +93,12 @@ export default {
     }
 
     // Function to handle login
-    const login = () => {
-      loading.value = true
-      store.dispatch('login', user)
-        .then(() => {
-          loading.value = false
-          router.push({ name: 'app.dashboard' })
+      const login = () => {
+        loading.value = true
+        authStore.login(user)
+          .then(() => {
+            loading.value = false
+            router.push({ name: 'app.dashboard' })
         })
         .catch(({ response }) => {
           loading.value = false

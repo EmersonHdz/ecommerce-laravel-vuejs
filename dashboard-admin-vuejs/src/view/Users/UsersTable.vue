@@ -151,21 +151,24 @@
   </template>
 
 
-<script setup>
-import { computed, onMounted, ref } from 'vue';
-import store from '../../store';
-import Spinner from '../../components/core/Spinner.vue';
-import { USERS_PER_PAGE } from '../../constants';
-import SortIndicator from '../../components/core/SortIndicator.vue';
-import Swal from 'sweetalert2';
-  import TableHeaderCell from "../../components/core/TableHeaderCell.vue"
+  <script setup>
+  import { onMounted, ref } from 'vue';
+  import { storeToRefs } from 'pinia'
+  import { useUsersStore } from '../../stores/useUsersStore'
+  import Spinner from '../../components/core/Spinner.vue';
+  import { USERS_PER_PAGE } from '../../constants';
+  import SortIndicator from '../../components/core/SortIndicator.vue';
+  import Swal from 'sweetalert2';
+    import TableHeaderCell from "../../components/core/TableHeaderCell.vue"
 
 
-const perPage = ref(USERS_PER_PAGE);
-const search = ref('');
-const users = computed(() => store.state.users);
-const sortField = ref('updated_at');
-const sortDirection = ref('desc');
+  const usersStore = useUsersStore();
+  const { users } = storeToRefs(usersStore);
+
+  const perPage = ref(USERS_PER_PAGE);
+  const search = ref('');
+  const sortField = ref('updated_at');
+  const sortDirection = ref('desc');
 
 onMounted(() => {
   getUsers();
@@ -184,15 +187,15 @@ function formatDate(dateString) {
   return new Date(dateString).toLocaleDateString(undefined, options);
 }
 
-function getUsers(url = null) {
-  store.dispatch('getUsers', {
-    url,
-    search: search.value,
-    per_page: perPage.value,
-    sort_field: sortField.value,
-    sort_direction: sortDirection.value
-  });
-}
+  function getUsers(url = null) {
+    usersStore.getUsers({
+      url,
+      search: search.value,
+      per_page: perPage.value,
+      sort_field: sortField.value,
+      sort_direction: sortDirection.value
+    });
+  }
 
 function sortUsers(field) {
   if (field === sortField.value) {
@@ -204,20 +207,20 @@ function sortUsers(field) {
   getUsers();
 }
 
-function deleteUser(user) {
-  Swal.fire({
-    title: 'Delete User?',
+  function deleteUser(user) {
+    Swal.fire({
+      title: 'Delete User?',
     text: `Are you sure you want to delete ${user.name} ${user.last_name}? This action cannot be undone.`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#d33',
     cancelButtonColor: '#3085d6',
     confirmButtonText: 'Yes, delete it!',
-    cancelButtonText: 'Cancel',
-    reverseButtons: true
-  }).then((result) => {
-    if (result.isConfirmed) {
-      store.dispatch('deleteUser', user.id)
+      cancelButtonText: 'Cancel',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+      usersStore.deleteUser(user.id)
         .then(() => {
           Swal.fire(
             'Deleted!',

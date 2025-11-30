@@ -30,7 +30,7 @@
 import { useRoute, useRouter,  } from "vue-router";
 import { onMounted} from "vue";
 import Swal from "sweetalert2";
-import store from '../store'
+import { useOrdersStore } from '../stores/useOrdersStore'
 
 // Array of navigation links
 const links = [
@@ -42,6 +42,7 @@ const links = [
 ];
 
 const router = useRouter();
+const ordersStore = useOrdersStore();
 
 // Function to check if a link is active
 const isLinkActive = (routeName) => {
@@ -75,11 +76,11 @@ onMounted(() => {
         }
       });
 
-        store.dispatch('getOrders', {
-        per_page: store.state.orders.limit || 10,
-        search: store.state.orders.search || '',
-        sort_field: store.state.orders.sort_field || 'updated_at',
-        sort_direction: store.state.orders.sort_direction || 'desc'
+        ordersStore.getOrders({
+        per_page: ordersStore.orders.limit || 10,
+        search: ordersStore.orders.search || '',
+        sort_field: ordersStore.orders.sort_field || 'updated_at',
+        sort_direction: ordersStore.orders.sort_direction || 'desc'
       });
     });
 });

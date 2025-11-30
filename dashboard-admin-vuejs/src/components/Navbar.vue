@@ -51,20 +51,21 @@
   import {MenuIcon, LogoutIcon, UserIcon} from '@heroicons/vue/outline'
   import {Menu, MenuButton, MenuItems, MenuItem} from '@headlessui/vue'
   import {ChevronDownIcon} from '@heroicons/vue/solid'
-  import store from "../store";
-  import {useRouter} from 'vue-router' 
+  import {useRouter} from 'vue-router'
   import {computed} from "vue";
-  
+  import { useAuthStore } from "../stores/useAuthStore";
+
   const router = useRouter();
-  
+  const authStore = useAuthStore();
+
   const emit = defineEmits(['toggle-sidebar'])
-  
-  const currentUser = computed(() => store.state.user.data);
+
+  const currentUser = computed(() => authStore.user.data);
 
   
   
   function logout() {
-    store.dispatch('logout')
+    authStore.logout()
       .then(() => {
         router.push({name: 'login'})
       })

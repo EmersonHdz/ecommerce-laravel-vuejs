@@ -155,19 +155,24 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref} from "vue";
-import store from "../../store";
+import { onMounted, ref } from "vue";
+import { storeToRefs } from "pinia";
+import { useOrdersStore } from "../../stores/useOrdersStore";
+import { useToastStore } from "../../stores/useToastStore";
 import Spinner from "../../components/core/Spinner.vue";
- import {PRODUCTS_PER_PAGE} from "../../constants";
-  import TableHeaderCell from "../../components/core/TableHeaderCell.vue"
+import {PRODUCTS_PER_PAGE} from "../../constants";
+import TableHeaderCell from "../../components/core/TableHeaderCell.vue"
 import {Menu, MenuButton, MenuItem, MenuItems} from "@headlessui/vue";
 import {DotsVerticalIcon, PencilIcon, TrashIcon} from '@heroicons/vue/outline'
 import OrderStatus from "./OrderStatus.vue";
 import Swal from "sweetalert2";
 
+const ordersStore = useOrdersStore();
+const toastStore = useToastStore();
+const { orders } = storeToRefs(ordersStore);
+
 const perPage = ref(PRODUCTS_PER_PAGE);
 const search = ref('');
-const orders = computed(() => store.state.orders);
 const sortField = ref('updated_at');
 const sortDirection = ref('desc')
 
@@ -198,7 +203,7 @@ function formatDate(dateString) {
 }
 
 function getOrders(url = null) {
-  store.dispatch("getOrders", {
+  ordersStore.getOrders({
     url,
     search: search.value,
     per_page: perPage.value,
@@ -234,10 +239,10 @@ function sortOrders(field) {
       confirmButtonText: 'Yes, delete it!'
     }).then((result) => {
       if (result.isConfirmed) {
-        store.dispatch('deleteOrder', order.id)
+        ordersStore.deleteOrder(order.id)
           .then(() => {
-            store.commit('showToast', 'Product was successfully deleted');
-            store.dispatch('getOrders')
+            toastStore.showToast('Product was successfully deleted');
+            ordersStore.getOrders()
           })
       }
     })

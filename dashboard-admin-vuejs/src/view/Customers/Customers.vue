@@ -11,17 +11,10 @@
 </template>
 
 <script setup>
-import {computed, onMounted, ref} from "vue";
-import store from "../../store";
 import CustomersTable from "./CustomersTable.vue";
 
 const DEFAULT_CUSTOMER = {
 }
-
-const customers = computed(() => store.state.customers);
-
-
-
 
 </script>
 

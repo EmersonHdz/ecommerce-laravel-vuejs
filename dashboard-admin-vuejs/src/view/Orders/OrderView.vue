@@ -240,14 +240,17 @@
 
 <script setup>
 import {computed, onMounted, ref} from "vue";
-import store from "../../store";
-import {useRoute} from "vue-router";
+import { useRoute } from "vue-router";
 import axiosClient from "../../lib/axios";
+import { useOrdersStore } from "../../stores/useOrdersStore";
+import { useToastStore } from "../../stores/useToastStore";
 import OrderStatus from "./OrderStatus.vue";
 import Spinner from "../../components/core/Spinner.vue";
 
 
 const route = useRoute()
+const ordersStore = useOrdersStore()
+const toastStore = useToastStore()
 const loading = ref(false)
 const order = ref();
 const orderStatuses = ref([]);
@@ -257,7 +260,7 @@ const orderStatuses = ref([]);
 
 onMounted(() => {
   loading.value = true
-  store.dispatch('getOrder', route.params.id)
+  ordersStore.getOrder(route.params.id)
     .then(({data}) => {
       order.value = data
        if (!order.value.status) {
@@ -277,7 +280,7 @@ onMounted(() => {
 function onStatusChange() {
   axiosClient.post(`/orders/change-status/${order.value.id}/${order.value.status}`)
     .then(({data}) => {
-      store.commit('showToast', `Order status was successfully changed into "${order.value.status}"`)
+      toastStore.showToast(`Order status was successfully changed into "${order.value.status}"`)
     })
 
 }

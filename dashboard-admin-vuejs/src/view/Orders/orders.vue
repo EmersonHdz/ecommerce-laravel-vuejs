@@ -4,19 +4,15 @@
     </div>
     <OrdersTable  @clickView="showOrder"/>
   </template>
-  
+
   <script setup>
-  import {computed, onMounted, ref} from "vue";
-  import store from "../../store";
-  import OrdersTable from "./orderstable.vue";
-  
-  const orders = computed(() => store.state.orders);
-  
+  import OrdersTable from "./OrdersTable.vue";
+
   function showOrder(p) {
-  
+
   }
   </script>
-  
+
   <style scoped>
-  
+
   </style>
